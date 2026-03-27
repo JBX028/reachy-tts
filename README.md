@@ -30,7 +30,7 @@ Clone the repository and prepare the isolated virtual environment:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install openai numpy pyaudio fastapi pydantic uvicorn reachy-mini
+pip install -e .
 ```
 
 ### 3. Make the Script Executable
@@ -39,12 +39,10 @@ Make sure the main script is executable:
 chmod +x reachy-tts
 ```
 
-*(Optional) Install Globally:*
-To make the `reachy-tts` command accessible from anywhere on your machine, you can symlink the absolute path of the script into your machine's global bin directory:
+When you install with `pip install -e .`, the `reachy-tts` command is automatically registered in your virtual environment's `bin` folder. You can then symlink it globally:
 ```bash
-sudo ln -s /absolute/path/to/reachy-experiments/reachy-tts/reachy-tts /usr/local/bin/reachy-tts
+sudo ln -s /absolute/path/to/reachy-experiments/reachy-tts/.venv/bin/reachy-tts /usr/local/bin/reachy-tts
 ```
-*(Make sure to update the shebang inside `reachy-tts` to point to the absolute path of your local `.venv/bin/python` if you do this!)*
 
 ---
 

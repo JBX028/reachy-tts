@@ -1,0 +1,22 @@
+[project]
+name = "reachy-tts"
+version = "0.1.0"
+description = "Text-to-Speech and Kinematics engine for Reachy Mini"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "openai",
+    "numpy",
+    "pyaudio",
+    "fastapi",
+    "pydantic",
+    "uvicorn",
+    "reachy-mini >= 1.5.1",
+]
+
+[project.scripts]
+reachy-tts = "reachy_tts.cli:main"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
