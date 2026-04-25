@@ -48,4 +48,7 @@ def _restore_audio_source(device_name: str):
 
 def play_audio_thread(stream, pcm_data):
     """Play the synthesized audio byte sequence to the speaker."""
-    stream.write(pcm_data)
+    # Write in chunks to prevent buffer underruns/overflows causing crackling
+    chunk_size = 4096
+    for i in range(0, len(pcm_data), chunk_size):
+        stream.write(pcm_data[i:i+chunk_size])

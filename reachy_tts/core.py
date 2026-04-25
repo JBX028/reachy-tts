@@ -78,7 +78,8 @@ def _execute_tts_movement(reachy, client, text: str, voice: str, model: str, spe
             "format": pyaudio.paInt16,
             "channels": 1,
             "rate": OPENAI_SR,
-            "output": True
+            "output": True,
+            "frames_per_buffer": 2048
         }
         if device_index is not None:
             stream_kwargs["output_device_index"] = device_index

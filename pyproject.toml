@@ -11,7 +11,7 @@ dependencies = [
     "fastapi",
     "pydantic",
     "uvicorn",
-    "reachy-mini >= 1.5.1",
+    "reachy-mini >= 1.7.0",
 ]
 
 [project.scripts]
@@ -20,3 +20,7 @@ reachy-tts = "reachy_tts.cli:main"
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
+
+[tool.uv]
+required-environments = ["sys_platform == 'darwin'"]
+override-dependencies = ["gstreamer-msvc-runtime ; sys_platform == 'win32'"]
