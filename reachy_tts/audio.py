@@ -46,9 +46,16 @@ def _restore_audio_source(device_name: str):
     except Exception:
         pass
 
-def play_audio_thread(stream, pcm_data):
-    """Play the synthesized audio byte sequence to the speaker."""
-    # Write in chunks to prevent buffer underruns/overflows causing crackling
-    chunk_size = 4096
-    for i in range(0, len(pcm_data), chunk_size):
-        stream.write(pcm_data[i:i+chunk_size])
+def _find_matching_device(substring: str) -> Optional[str]:
+    """Finds a macOS audio device name that contains the substring."""
+    if not shutil.which("SwitchAudioSource"):
+        return None
+    try:
+        devices = subprocess.check_output(["SwitchAudioSource", "-a", "-t", "output"]).decode().splitlines()
+        for device in devices:
+            cleaned = device.strip()
+            if substring.lower() in cleaned.lower():
+                return cleaned
+    except Exception:
+        pass
+    return None

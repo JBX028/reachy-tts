@@ -1,13 +1,13 @@
 # Reachy Mini TTS
 
-**Reachy Mini TTS** (`reachy-tts`) is a standalone command-line interface tool designed to make the Reachy Mini robot organically talk. By integrating with the OpenAI Text-to-Speech (TTS) API, this tool generates high-quality voices and processes the audio envelope in real-time to mimic natural head movements (wobbles and sways) that synchronize directly with the generated speech.
+**Reachy Mini TTS** (`reachy-tts`) is a standalone command-line interface tool designed to make the Reachy Mini robot organically talk. By integrating with the OpenAI Text-to-Speech (TTS) API, this tool generates high-quality voices and uses the SDK's built-in audio-reactive head wobbling features to mimic natural head sways that synchronize directly with the speech.
 
 By default, the script will output audio to the `reSpeaker XVF3800` microphone array/speaker, but will gracefully fall back to the system default if it is disconnected or unavailable. 
 
 > **⚠️ Note:** This script has been developed and tested **only on macOS**. Implementation and system dependencies (such as portaudio or ALSA) might differ significantly on other operating systems (like Linux or Windows).
 
 ## ✨ Features
-- **Dynamic Head Movement:** Analyzes the amplitude envelope of the incoming PCM audio at 24kHz to dynamically calculate organic head and neck positioning offsets.
+- **Native Head Movement:** Leverages Reachy Mini's native audio-reactive head wobbling SDK feature for synchronous sways during speech.
 - **OpenAI Integration:** Select natively between various OpenAI models (`tts-1`) and voices (`alloy`, `fable`, `shimmer`, etc.).
 - **Smart Speaker Routing:** Native targeting for Reachy's built-in reSpeaker or fallback speakers.
 - **HTTP Webhook Mode:** Run the tool as a persistent FastAPI server, allowing integrations via POST requests instead of single CLI executions.
@@ -17,12 +17,12 @@ By default, the script will output audio to the `reSpeaker XVF3800` microphone a
 ---
 
 ## 🛠️ Prerequisites & Installation
-Because this script uses `pyaudio` to buffer raw PCM audio to specific output devices, you must ensure the C-bindings for portaudio are installed on your OS.
+For macOS system-level speaker routing and switching, the tool optionally relies on `SwitchAudioSource` to target specific output devices (like the built-in reSpeaker) without affecting your default system audio settings.
 
 ### 1. Install System Dependencies (macOS example)
-The tool relies on PortAudio for sound processing and, optionally, `SwitchAudioSource` for properly targeting volume changes to specific output devices (like the reSpeaker) so it does not affect your active headphones.
+To use custom speaker targeting and volume control features, install `SwitchAudioSource`:
 ```bash
-brew install portaudio switchaudio-osx
+brew install switchaudio-osx
 ```
 
 ### 2. Set Up the Environment
@@ -100,17 +100,16 @@ curl -X POST http://localhost:8000/tts \
 This tool requires the Reachy Mini daemon to be running in the background to handle motor communications. Ensure you have started the daemon before running `reachy-tts`.
 
 ## ⚙️ How it Works
-1. **TTS Generation:** The text string is handed to the OpenAI API which begins buffering an incoming stream of raw PCM audio chunks.
-2. **Audio Playback:** A background thread immediately starts streaming the incoming audio via PyAudio directly to your specific hardware device. 
-3. **Envelope Tracking:** At the same time, the main thread extracts overlapping frames from the playing audio, checking the root mean square (RMS) amplitude and processing it through a Voice Activity Detection (VAD) smoother.
-4. **Kinematics:** Sine wave algorithms calculate pitch, yaw, and roll modifiers alongside relative spatial movement, composing them as offsets via the Reachy SDK.
+1. **TTS Generation:** The text string is sent to the OpenAI API, which generates high-quality speech.
+2. **WAV Packaging:** The raw PCM bytes are packaged into a temporary WAV file using Python's standard library.
+3. **SDK Head Wobbling:** The Reachy Mini SDK's native head wobbler is enabled via `reachy.enable_wobbling()`.
+4. **Audio Playback & Sync:** The WAV file is played through Reachy Mini's audio system using `reachy.media.play_sound(temp_wav)`. The SDK's underlying system sways Reachy's head in sync with the audio.
 
 ## 🏗️ Architecture
-The project has recently been refactored into a scalable Python package:
+The project is structured as follows:
 
 - `reachy-tts`: The lightweight executable proxy that runs the CLI application.
-- `reachy_tts/audio.py`: Native macOS audio routing (`SwitchAudioSource`, `osascript`) and generic stream buffering.
-- `reachy_tts/kinematics.py`: Mathematics for audio envelope tracking and organic geometric head sway logic.
-- `reachy_tts/server.py`: API Server, UI Template, and Pydantic routing.
-- `reachy_tts/core.py`: The movement engine linking TTS buffering with robotic constraints.
+- `reachy_tts/audio.py`: Native macOS audio routing and matching (`SwitchAudioSource`, `osascript`).
+- `reachy_tts/server.py`: FastAPI API Server, UI Template, and request schemas.
+- `reachy_tts/core.py`: The core engine generating OpenAI speech, converting it to WAV, and running the native Reachy Mini SDK wobbling sequence.
 - `reachy_tts/cli.py`: Isolated command-line options and execution parsing.
