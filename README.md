@@ -1,6 +1,6 @@
 # Reachy Mini TTS
 
-**Reachy Mini TTS** (`reachy-tts`) is a standalone command-line interface tool designed to make the Reachy Mini robot organically talk. By integrating with the OpenAI Text-to-Speech (TTS) API, this tool generates high-quality voices and uses the SDK's built-in audio-reactive head wobbling features to mimic natural head sways that synchronize directly with the speech.
+**Reachy Mini TTS** (`reachy-tts`) is a standalone command-line interface tool designed to make the Reachy Mini robot organically talk. By integrating with the OpenAI Text-to-Speech (TTS) API and offline support via Ollama, this tool generates high-quality voices and uses the SDK's built-in audio-reactive head wobbling features to mimic natural head sways that synchronize directly with the speech.
 
 By default, the script will output audio to the `Reachy Mini Audio` microphone array/speaker, but will gracefully fall back to the system default if it is disconnected or unavailable. 
 
