@@ -5,6 +5,7 @@ import wave
 import tempfile
 from typing import Optional
 
+from openai import APIConnectionError, NotFoundError
 from reachy_mini.utils import create_head_pose
 
 from reachy_tts.audio import (
@@ -41,13 +42,28 @@ def _execute_tts_movement(reachy, client, text: str, voice: str, model: str, spe
         reachy.goto_target(head=neutral_head_pose, antennas=[0.0, 0.0], duration=1.0, body_yaw=0.0)
         time.sleep(1.0)
 
-        print(f"Generating OpenAI TTS for voice: {voice}...")
-        audio_response = client.audio.speech.create(
-            model=model,
-            voice=voice,
-            input=text,
-            response_format="pcm"
-        )
+        print(f"Generating TTS (model: {model}, voice: {voice})...")
+        try:
+            audio_response = client.audio.speech.create(
+                model=model,
+                voice=voice,
+                input=text,
+                response_format="pcm"
+            )
+        except APIConnectionError as exc:
+            print(
+                f"Error: Could not connect to TTS backend ({client.base_url}). "
+                "If using --offline, ensure Ollama is running (`ollama serve`).",
+                file=sys.stderr,
+            )
+            raise exc
+        except NotFoundError as exc:
+            print(
+                f"Error: TTS model '{model}' or endpoint was not found. "
+                f"If using Ollama, pull the model first (`ollama pull {model}`).",
+                file=sys.stderr,
+            )
+            raise exc
 
         pcm_bytes = b"".join([chunk for chunk in audio_response.iter_bytes(chunk_size=4096)])
         

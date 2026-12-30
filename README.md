@@ -2,13 +2,13 @@
 
 **Reachy Mini TTS** (`reachy-tts`) is a standalone command-line interface tool designed to make the Reachy Mini robot organically talk. By integrating with the OpenAI Text-to-Speech (TTS) API, this tool generates high-quality voices and uses the SDK's built-in audio-reactive head wobbling features to mimic natural head sways that synchronize directly with the speech.
 
-By default, the script will output audio to the `reSpeaker XVF3800` microphone array/speaker, but will gracefully fall back to the system default if it is disconnected or unavailable. 
+By default, the script will output audio to the `Reachy Mini Audio` microphone array/speaker, but will gracefully fall back to the system default if it is disconnected or unavailable. 
 
 > **⚠️ Note:** This script has been developed and tested **only on macOS**. Implementation and system dependencies (such as portaudio or ALSA) might differ significantly on other operating systems (like Linux or Windows).
 
 ## ✨ Features
 - **Native Head Movement:** Leverages Reachy Mini's native audio-reactive head wobbling SDK feature for synchronous sways during speech.
-- **OpenAI Integration:** Select natively between various OpenAI models (`tts-1`) and voices (`alloy`, `fable`, `shimmer`, etc.).
+- **OpenAI & Offline Ollama Integration:** Select natively between OpenAI models (`tts-1`) and local [Ollama speech models](https://ollama.com/blog/speech-models) (`phonon`, etc.) with configurable `--model` and `--voice` parameters.
 - **Smart Speaker Routing:** Native targeting for Reachy's built-in reSpeaker or fallback speakers.
 - **HTTP Webhook Mode:** Run the tool as a persistent FastAPI server, allowing integrations via POST requests instead of single CLI executions.
 - **Interactive Web UI:** A premium, glassmorphic web interface to trigger TTS manually with live status updates.
@@ -65,6 +65,26 @@ reachy-tts "Testing on my headset." --speaker "AirPods"
 
 # Temporarily forcing volume to 100%
 reachy-tts "Attention please!" --volume 100
+
+# Piping output
+echo "Bonjour Reachy" | reachy-tts --voice fable
+```
+
+### 🔌 Offline Mode (Ollama Speech Models)
+You can run `reachy-tts` completely offline using [Ollama's local speech models](https://ollama.com/blog/speech-models) (no `OPENAI_API_KEY` required):
+
+```bash
+# 1. Pull a speech model in Ollama
+ollama pull phonon
+
+# 2. Run Reachy TTS in offline mode (defaults to model: phonon, voice: default)
+reachy-tts "Hello from local Ollama!" --offline
+
+# 3. Specify a custom Ollama model and voice
+reachy-tts "Bonjour, je parle en local !" --offline --model phonon --voice claire
+
+# 4. Use a custom Ollama server URL
+reachy-tts "Hello!" --offline --ollama-url http://192.168.1.50:11434/v1
 ```
 
 ### 🌐 Running as an HTTP Webhook Server
@@ -83,10 +103,12 @@ curl -X POST http://localhost:8000/tts \
 | Argument | Description | Default |
 |----------|-------------|---------|
 | `text`   | **(Required)** The text you want Reachy to say. | N/A |
-| `--voice`| The OpenAI voice to use (`alloy`, `echo`, `fable`, `onyx`, `nova`, `shimmer`). | `alloy` |
-| `--model`| The OpenAI underlying model to generate audio with. | `tts-1` |
-| `--speaker`| The targeted name of the physical audio output device. | `reSpeaker XVF3800` |
-| `--api-key`| Your OpenAI API string. Will fall back to the `OPENAI_API_KEY` environment variable. | N/A |
+| `--offline` | Use local Ollama speech models instead of OpenAI (no API key required). | `False` |
+| `--ollama-url` | Ollama OpenAI-compatible base URL (falls back to `OLLAMA_BASE_URL`). | `http://localhost:11434/v1` |
+| `--voice`| The TTS voice to use (OpenAI: `alloy`, `echo`, etc. / Ollama: `default`, `Zoey`, `claire`, etc.). | `alloy` (OpenAI) / `default` (Ollama) |
+| `--model`| The TTS model to generate audio with (`tts-1`, `phonon`, etc.). | `tts-1` (OpenAI) / `phonon` (Ollama) |
+| `--speaker`| The targeted name of the physical audio output device. | `Reachy Mini Audio` |
+| `--api-key`| Your OpenAI API string. Will fall back to the `OPENAI_API_KEY` environment variable (ignored in `--offline` mode). | N/A |
 | `--http` | Launches a persistent FastAPI webhook server listening for TTS requests. | N/A |
 | `--port` | Defines the specific port for the FastAPI server. | `8000` |
 | `--ui`   | Exposes a clean and modern web UI for manual TTS triggering when in HTTP mode. | N/A |
